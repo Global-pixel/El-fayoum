@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المساعد الذكي | الفيوم الساحرة</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* === القائمة الجانبية (ثابتة وتظهر على كل الأجهزة) === */
+        .sidebar-toggle {
+            display: flex; position: fixed; top: 20px; right: 20px; z-index: 1100;
+            width: 45px; height: 45px; background: var(--white); border: 2px solid var(--primary);
+            border-radius: 10px; cursor: pointer; flex-direction: column;
+            align-items: center; justify-content: center; gap: 5px; padding: 0;
+        }
+        .sidebar-toggle span { width: 22px; height: 3px; background: var(--primary); border-radius: 2px; }
+        .sidebar { position: fixed; top: 0; right: -280px; width: 280px; height: 100vh;
+            background: var(--white); box-shadow: -5px 0 20px rgba(0,0,0,0.15);
+            z-index: 1050; padding: 70px 20px 20px; transition: right 0.3s ease; overflow-y: auto;
+        }
+        .sidebar.active { right: 0; }
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4); z-index: 1040; opacity: 0; visibility: hidden; transition: 0.3s ease;
+        }
+        .sidebar-overlay.active { opacity: 1; visibility: visible; }
+        .sidebar-close { position: absolute; top: 15px; left: 15px; width: 35px; height: 35px;
+            background: #f1f1f1; border: none; border-radius: 8px; cursor: pointer;
+            font-size: 1.5rem; color: var(--text-dark); display: grid; place-items: center;
+        }
+        .sidebar-links { list-style: none; padding: 0; margin: 0; }
+        .sidebar-links li { margin-bottom: 5px; }
+        .sidebar-links a { display: block; padding: 12px 15px; color: var(--text-dark);
+            text-decoration: none; font-weight: 600; border-radius: 8px; transition: 0.2s; font-size: 0.95rem;
+        }
+        .sidebar-links a:hover, .sidebar-links a.active { background: var(--accent); color: var(--white); }
+
+        /* === تصميم صفحة الشات بوت (بسيط ونفس ألوان الرئيسية) === */
+        .chat-wrapper { max-width: 850px; margin: 40px auto; padding: 0 20px; min-height: calc(100vh - 200px); }
+        .chat-box { background: var(--white); border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); border: 1px solid #eee; overflow: hidden; }
+        .chat-head { padding: 18px 20px; background: var(--primary); color: var(--white); font-weight: 700; font-size: 1.1rem; border-bottom: 2px solid var(--accent); }
+        .chat-msgs { height: 55vh; padding: 20px; overflow-y: auto; background: var(--bg-light); display: flex; flex-direction: column; gap: 15px; }
+        .msg { display: flex; gap: 10px; max-width: 85%; }
+        .msg.bot { align-self: flex-start; }
+        .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+        .msg-ava { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; flex-shrink: 0; background: var(--accent); color: var(--white); font-size: 0.8rem; }
+        .msg.user .msg-ava { background: var(--primary); }
+        .msg-txt { padding: 12px 15px; border-radius: 12px; font-size: 0.95rem; line-height: 1.6; }
+        .msg.bot .msg-txt { background: var(--white); border: 1px solid #eee; }
+        .msg.user .msg-txt { background: var(--primary); color: var(--white); }
+        .quick-btns { display: flex; flex-wrap: wrap; gap: 8px; padding: 15px 20px; border-bottom: 1px solid #eee; background: #f9f9f9; }
+        .q-btn { padding: 8px 14px; background: var(--white); border: 1px solid var(--primary); color: var(--primary); border-radius: 20px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; font-family: inherit; }
+        .q-btn:hover { background: var(--primary); color: var(--white); }
+        
+        /* === تعديل مساحة الكتابة (أكبر وأريح) === */
+        .chat-in { 
+            padding: 40px; 
+            border-top: 10px solid #eee; 
+            display: flex; 
+            gap: 12px; 
+            align-items: center; 
+        }
+        .chat-in input { 
+            flex: 1; 
+            padding: 30px 300px; 
+            border: 1px solid #ddd; 
+            border-radius: 10px; 
+            outline: none; 
+            font-family: inherit; 
+            font-size: 1rem; 
+            height: 52px; 
+            box-sizing: border-box; 
+        }
+        .chat-in input:focus { 
+            border-color: var(--accent); 
+            box-shadow: 0 0 0 3px rgba(212, 163, 115, 0.15); 
+        }
+        .chat-in button { 
+            padding: 16px 30px; 
+            background: var(--accent); 
+            color: var(--white); 
+            border: none; 
+            border-radius: 10px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: 0.2s; 
+            font-family: inherit; 
+            font-size: 1rem; 
+            height: 52px; 
+            white-space: nowrap; 
+        }
+        .chat-in button:hover { 
+            background: var(--primary); 
+        }
+    </style>
+</head>
+<body>
+
+    <!-- زر القائمة الجانبية -->
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="القائمة">
+        <span></span><span></span><span></span>
+    </button>
+
+    <!-- القائمة الجانبية -->
+    <div class="sidebar" id="sidebar">
+        <button class="sidebar-close" id="sidebarClose">&times;</button>
+        <ul class="sidebar-links">
+            <li><a href="index.html">الرئيسية</a></li>
+            <li><a href="chatbot.html" class="active">المساعد الذكي</a></li>
+            <li><a href="tickets.html">حجز التذاكر</a></li>
+            <li><a href="guide.html">المرشد السياحي</a></li>
+            <li><a href="weather.html">حالة الطقس</a></li>
+            <li><a href="tips.html">إرشادات الرحلة</a></li>
+            <li><a href="Translation.html">الترجمة</a></li>
+        </ul>
+    </div>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- النافبار (نفس كود index بالظبط) -->
+    <nav class="navbar">
+        <div class="logo">ELfayoum<span>Tourism</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">الرئيسية</a></li>
+            <li class="dropdown">
+                <a href="#">أشهر المعالم ▼</a>
+                <ul class="dropdown-menu">
+                    <li><a href="wadyelhetan.html">وادي الحيتان</a></li>
+                    <li><a href="المسحوره.html">المسحوره</a></li>
+                    <li><a href="جيل المدوره.html">جبل المدوره</a></li>
+                    <li><a href="rayan.html">وادي الريان</a></li>
+                    <li><a href="madi.html">مدينة ماضي</a></li>
+                    <li><a href="tunis.html">قرية تونس</a></li>
+                     <li><a href="elsawaky.html">السواقي</a></li>
+                </ul>
+            </li>
+            <li><a href="about.html">من نحن</a></li>
+            <li><a href="contact.html">تواصل معنا</a></li>
+            <li><a href="organization.html">افضل وقت</a></li>
+            <li><a href="qustion.html">الاستفسار</a></li>
+            <li><a href="Translation.html">الترجمة</a></li>
+        </ul>
+        <div class="profile-nav">
+            طه أحمد ▼
+            <ul class="profile-dropdown">
+                <li><a href="profile.html">تعديل البروفايل</a></li>
+                <li><a href="profile.html">تعديل البيانات</a></li>
+                <li><a href="#">تسجيل الخروج</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- محتوى صفحة الشات بوت -->
+    <div class="chat-wrapper">
+        <div class="chat-box">
+            <div class="chat-head">المساعد الذكي - الفيوم السياحية</div>
+            <div class="quick-btns">
+                <button class="q-btn" onclick="ask('أفضل وقت للزيارة؟')">أفضل وقت للزيارة</button>
+                <button class="q-btn" onclick="ask('أسعار التذاكر؟')">أسعار التذاكر</button>
+                <button class="q-btn" onclick="ask('نصائح للرحلة؟')">نصائح للرحلة</button>
+                <button class="q-btn" onclick="ask('كيف أصل للفيوم؟')">المواصلات</button>
+            </div>
+            <div class="chat-msgs" id="chatMessages">
+                <div class="msg bot">
+                    <div class="msg-ava">م</div>
+                    <div class="msg-txt">أهلاً بك! اسألني عن أي حاجة في رحلتك وهجاوبك فوراً.</div>
+                </div>
+            </div>
+            <div class="chat-in">
+                <input type="text" id="userInput" placeholder="اكتب رسالتك هنا...">
+                <button onclick="sendMessage()">إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // القائمة الجانبية
+        const sbToggle = document.getElementById('sidebarToggle');
+        const sbClose = document.getElementById('sidebarClose');
+        const sb = document.getElementById('sidebar');
+        const sbOverlay = document.getElementById('sidebarOverlay');
+        function openSb() { sb.classList.add('active'); sbOverlay.classList.add('active'); }
+        function closeSb() { sb.classList.remove('active'); sbOverlay.classList.remove('active'); }
+        if(sbToggle) sbToggle.addEventListener('click', openSb);
+        if(sbClose) sbClose.addEventListener('click', closeSb);
+        if(sbOverlay) sbOverlay.addEventListener('click', closeSb);
+        document.querySelectorAll('.sidebar-links a').forEach(l => {
+            l.addEventListener('click', () => { if(window.innerWidth <= 992) closeSb(); });
+        });
+
+        // الشات بوت
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const msg = input.value.trim();
+            if(!msg) return;
+            addMsg(msg, 'user');
+            input.value = '';
+            setTimeout(() => { addMsg(getReply(msg), 'bot'); }, 500);
+        }
+        function ask(t) { addMsg(t, 'user'); setTimeout(() => { addMsg(getReply(t), 'bot'); }, 500); }
+        function addMsg(t, s) {
+            const c = document.getElementById('chatMessages');
+            const d = document.createElement('div');
+            d.className = `msg ${s}`;
+            d.innerHTML = `<div class="msg-ava">${s==='bot'?'م':'أ'}</div><div class="msg-txt">${t}</div>`;
+            c.appendChild(d); c.scrollTop = c.scrollHeight;
+        }
+        function getReply(q) {
+            q = q.toLowerCase();
+            if(q.includes('وقت')) return 'أفضل وقت من أكتوبر لأبريل، الجو يكون معتدل ومريح للزيارة.';
+            if(q.includes('سعر') || q.includes('أسعار')) return 'أسعار التذاكر تتراوح بين 40 إلى 80 جنيه حسب المعلم، ويوجد خصم للطلاب.';
+            if(q.includes('نصيحة')) return 'أنصحك بأخذ ماء كافي، وواقي شمس، والبدء في الجولة صباحاً لتجنب الحر.';
+            if(q.includes('أصل') || q.includes('مواصلات')) return 'يمكنك الوصول من القاهرة عبر طريق الفيوم، أو بالميكروباص من موقف المنيب.';
+            return 'شكراً لسؤالك! يمكنك زيارة صفحة "تواصل معنا" للمزيد من التفاصيل.';
+        }
+        document.getElementById('userInput').addEventListener('keydown', (e) => { if(e.key==='Enter') sendMessage(); });
+    </script>
+</body>
+</html>

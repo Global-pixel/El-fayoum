@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>الأسئلة الشائعة</title><link rel="stylesheet" href="style.css">
+</head><body><h2>❓ الأسئلة الشائعة</h2><div class="faq-container">  <div class="faq" onclick="toggleAnswer(this)">
+    <div class="question">
+      <span>وصف الطريق</span>
+      <span class="icon">+</span>
+    </div>
+    <div class="answer">
+        <a href="https://maps.app.goo.gl/fdUspPFNhfea9XxZ8" target="_blank">الموقع|location</a>
+        <br>
+      تقدر تروح الفيوم من القاهرة عن طريق الميكروباص أو العربية الخاصة، والطريق بياخد حوالي ساعة ونص.
+    </div>
+  </div>  <div class="faq" onclick="toggleAnswer(this)">
+    <div class="question">
+      <span>أفضل وقت للزيارة؟</span>
+      <span class="icon">+</span>
+    </div>
+    <div class="answer">
+      أفضل وقت هو الشتاء والربيع لأن الجو بيكون معتدل ومناسب للرحلات.
+    </div>
+  </div>  <div class="faq" onclick="toggleAnswer(this)">
+    <div class="question">
+      <span>هل المكان آمن؟</span>
+      <span class="icon">+</span>
+    </div>
+    <div class="answer">
+      نعم، الأماكن السياحية في الفيوم آمنة، ويفضل الذهاب في رحلات منظمة أو مع دليل سياحي.
+    </div>
+    </div>  <div class="faq" onclick="toggleAnswer(this)">
+    <div class="question">
+      <span>هل يمكن الدفع بالبطاقات ؟</span>
+      <span class="icon">+</span>
+    </div>
+    <div class="answer">
+   نعم، لكن يُفضل وجود كاش خاصة في بعض الأماكن 
+    </div>
+    </div>  <div class="faq" onclick="toggleAnswer(this)">
+    <div class="question">
+      <span>هل الاسعار غالية ؟</span>
+      <span class="icon">+</span>
+    </div>
+    <div class="answer">
+   مصر تعتبر من الوجهات الاقتصادية مقارنة بدول كثيرة
+    </div>
+  </div></div><script>
+function toggleAnswer(element) {
+  let answer = element.querySelector(".answer");
+  let icon = element.querySelector(".icon");
+
+  if (answer.style.display === "block") {
+    answer.style.display = "none";
+    icon.textContent = "+";
+  } else {
+    answer.style.display = "block";
+    icon.textContent = "-";
+  }
+}
+
+</script>
+<div style="text-align:center; margin-top:50px;"><a href="index.html" class="btn">العودة للرئيسية</a></div>
+</body>
+</html>

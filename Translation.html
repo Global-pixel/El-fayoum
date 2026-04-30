@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Translator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial;
+  margin: 0;
+  background: linear-gradient(135deg, #7d8fe0, #a59baf);
+  color: #fff;
+  text-align: center;
+  transition: 0.3s;
+}
+
+.dark {
+  background: #121212;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+
+h1 {
+  margin-bottom: 20px;
+}
+
+.card {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  padding: 20px;
+  border-radius: 15px;
+}
+
+textarea {
+  width: 100%;
+  height: 120px;
+  margin: 10px 0;
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: none;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+select, button {
+  padding: 10px;
+  margin: 5px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+button {
+  background: #fff;
+  color: #333;
+}
+
+#result {
+  margin-top: 15px;
+  padding: 15px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 10px;
+  min-height: 50px;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="top-bar">
+    <h1>🌍 Smart Translator</h1>
+    <button onclick="toggleDark()">🌙</button>
+  </div>
+
+  <div class="card">
+
+    <textarea id="inputText" placeholder="اكتب النص هنا..."></textarea>
+
+    <div class="controls">
+      <div>
+        <select id="fromLang">
+          <option value="auto">تلقائي</option>
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+        </select>
+
+        <button onclick="swapLang()">🔄</button>
+
+        <select id="toLang">
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+        </select>
+      </div>
+
+      <div>
+        <button onclick="translateText()">ترجم</button>
+        <button onclick="copyText()">📋 نسخ</button>
+      </div>
+    </div>
+
+    <div id="result">الترجمة هتظهر هنا...</div>
+
+  </div>
+<div style="text-align:center; margin-top:50px;"><a href="index.html" class="btn">العودة للرئيسية</a></div>
+</div>
+
+<script>
+let timeout = null;
+
+document.getElementById("inputText").addEventListener("input", () => {
+  clearTimeout(timeout);
+  timeout = setTimeout(translateText, 700);
+});
+
+function swapLang() {
+  let from = document.getElementById("fromLang");
+  let to = document.getElementById("toLang");
+
+  let temp = from.value;
+  from.value = to.value;
+  to.value = temp;
+}
+
+function toggleDark() {
+  document.body.classList.toggle("dark");
+}
+
+function copyText() {
+  const text = document.getElementById("result").innerText;
+  navigator.clipboard.writeText(text);
+  alert("تم النسخ ✅");
+}
+
+async function translateText() {
+  const text = document.getElementById("inputText").value;
+  const from = document.getElementById("fromLang").value;
+  const to = document.getElementById("toLang").value;
+
+  if (!text) {
+    document.getElementById("result").innerText = "";
+    return;
+  }
+
+  try {
+    const res = await fetch(
+      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`
+    );
+
+    const data = await res.json();
+    document.getElementById("result").innerText =
+      data.responseData.translatedText;
+
+  } catch {
+    document.getElementById("result").innerText = "حصل خطأ ❌";
+  }
+}
+</script>
+
+</body>
+</html>

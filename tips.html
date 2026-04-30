@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إرشادات الرحلة | الفيوم الساحرة</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* === القائمة الجانبية (نفس الكود الثابت) === */
+        .sidebar-toggle {
+            display: flex; position: fixed; top: 20px; right: 20px; z-index: 1100;
+            width: 45px; height: 45px; background: var(--white); border: 2px solid var(--primary);
+            border-radius: 10px; cursor: pointer; flex-direction: column;
+            align-items: center; justify-content: center; gap: 5px; padding: 0;
+        }
+        .sidebar-toggle span { width: 22px; height: 3px; background: var(--primary); border-radius: 2px; }
+        .sidebar { position: fixed; top: 0; right: -280px; width: 280px; height: 100vh;
+            background: var(--white); box-shadow: -5px 0 20px rgba(0,0,0,0.15);
+            z-index: 1050; padding: 70px 20px 20px; transition: right 0.3s ease; overflow-y: auto;
+        }
+        .sidebar.active { right: 0; }
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4); z-index: 1040; opacity: 0; visibility: hidden; transition: 0.3s ease;
+        }
+        .sidebar-overlay.active { opacity: 1; visibility: visible; }
+        .sidebar-close { position: absolute; top: 15px; left: 15px; width: 35px; height: 35px;
+            background: #f1f1f1; border: none; border-radius: 8px; cursor: pointer;
+            font-size: 1.5rem; color: var(--text-dark); display: grid; place-items: center;
+        }
+        .sidebar-links { list-style: none; padding: 0; margin: 0; }
+        .sidebar-links li { margin-bottom: 5px; }
+        .sidebar-links a { display: block; padding: 12px 15px; color: var(--text-dark);
+            text-decoration: none; font-weight: 600; border-radius: 8px; transition: 0.2s; font-size: 0.95rem;
+        }
+        .sidebar-links a:hover, .sidebar-links a.active { background: var(--accent); color: var(--white); }
+
+        /* === تصميم صفحة الإرشادات === */
+        .tips-wrapper { max-width: 900px; margin: 40px auto; padding: 0 20px; min-height: calc(100vh - 200px); }
+        .page-title { text-align: center; color: var(--primary); font-size: 2rem; margin-bottom: 30px; }
+        
+        .tips-section { background: var(--white); border: 1px solid #eee; border-radius: 12px; padding: 25px; margin-bottom: 25px; }
+        .section-head { color: var(--primary); font-size: 1.2rem; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; }
+        .tip-item { background: #fafafa; padding: 15px; border-radius: 8px; border-right: 3px solid var(--accent); }
+        .tip-item h4 { color: var(--primary); margin-bottom: 8px; font-size: 1rem; }
+        .tip-item ul { list-style: none; padding: 0; margin: 0; }
+        .tip-item li { padding: 4px 0; color: var(--text-dark); font-size: 0.9rem; position: relative; padding-right: 15px; }
+        .tip-item li::before { content: "•"; color: var(--accent); position: absolute; right: 0; font-weight: bold; }
+
+        .checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+        .check-item { display: flex; align-items: center; gap: 10px; padding: 10px; background: #fafafa; border-radius: 8px; cursor: pointer; }
+        .check-item input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+        .check-item label { cursor: pointer; font-size: 0.95rem; color: var(--text-dark); }
+
+        .emergency-box { background: rgba(212, 163, 115, 0.1); border: 1px solid var(--accent); border-radius: 12px; padding: 20px; text-align: center; }
+        .emergency-box h3 { color: var(--primary); margin-bottom: 15px; }
+        .emergency-numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
+        .emergency-num { background: var(--white); padding: 10px 15px; border-radius: 8px; font-weight: 600; color: var(--text-dark); border: 1px solid #eee; }
+    </style>
+</head>
+<body>
+
+    <!-- زر القائمة الجانبية -->
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="القائمة">
+        <span></span><span></span><span></span>
+    </button>
+
+    <!-- القائمة الجانبية -->
+    <div class="sidebar" id="sidebar">
+        <button class="sidebar-close" id="sidebarClose">&times;</button>
+        <ul class="sidebar-links">
+            <li><a href="index.html">الرئيسية</a></li>
+            <li><a href="chatbot.html">المساعد الذكي</a></li>
+            <li><a href="tickets.html">حجز التذاكر</a></li>
+            <li><a href="guide.html">المرشد السياحي</a></li>
+            <li><a href="weather.html">حالة الطقس</a></li>
+            <li><a href="tips.html" class="active">إرشادات الرحلة</a></li>
+            <li><a href="Translation.html">الترجمة</a></li>
+        </ul>
+    </div>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- النافبار (نفس كود index بالظبط) -->
+    <nav class="navbar">
+        <div class="logo">ELfayoum<span>Tourism</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">الرئيسية</a></li>
+            <li class="dropdown">
+                <a href="#">أشهر المعالم ▼</a>
+                <ul class="dropdown-menu">
+                    <li><a href="wadyelhetan.html">وادي الحيتان</a></li>
+                    <li><a href="المسحوره.html">المسحوره</a></li>
+                    <li><a href="جيل المدوره.html">جبل المدوره</a></li>
+                    <li><a href="rayan.html">وادي الريان</a></li>
+                    <li><a href="madi.html">مدينة ماضي</a></li>
+                    <li><a href="tunis.html">قرية تونس</a></li>
+                     <li><a href="elsawaky.html">السواقي</a></li>
+                </ul>
+            </li>
+            <li><a href="about.html">من نحن</a></li>
+            <li><a href="contact.html">تواصل معنا</a></li>
+            <li><a href="organization.html">افضل وقت</a></li>
+            <li><a href="qustion.html">الاستفسار</a></li>
+            <li><a href="Translation.html">الترجمة</a></li>
+        </ul>
+        <div class="profile-nav">
+            طه أحمد ▼
+            <ul class="profile-dropdown">
+                <li><a href="profile.html">تعديل البروفايل</a></li>
+                <li><a href="profile.html">تعديل البيانات</a></li>
+                <li><a href="#">تسجيل الخروج</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- محتوى صفحة الإرشادات -->
+    <div class="tips-wrapper">
+        <h2 class="page-title">إرشادات ونصائح الرحلة</h2>
+        
+        <div class="tips-section">
+            <h3 class="section-head">🎒 قبل ما تسافر</h3>
+            <div class="tips-grid">
+                <div class="tip-item">
+                    <h4>المستندات المطلوبة</h4>
+                    <ul>
+                        <li>بطاقة شخصية سارية</li>
+                        <li>رخصة قيادة (لو هتسوق)</li>
+                        <li>نسخ إلكترونية محفوظة على الموبايل</li>
+                    </ul>
+                </div>
+                <div class="tip-item">
+                    <h4>شنطة السفر المثالية</h4>
+                    <ul>
+                        <li>ملابس قطنية فاتحة اللون</li>
+                        <li>جاكيت خفيف للصباح والمساء</li>
+                        <li>حذاء رياضي مريح للمشي</li>
+                        <li>قبعة + نظارة شمسية + واقي شمس</li>
+                    </ul>
+                </div>
+                <div class="tip-item">
+                    <h4>أدوات أساسية</h4>
+                    <ul>
+                        <li>باور بانك مشحون بالكامل</li>
+                        <li>خرائط جوجل محفوظة أوفلاين</li>
+                        <li>كاميرا أو موبايل بذاكرة كافية</li>
+                        <li>حقيبة إسعافات أولية صغيرة</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tips-section">
+            <h3 class="section-head">✅ قائمة مراجعة قبل الانطلاق</h3>
+            <div class="checklist">
+                <div class="check-item"><input type="checkbox" id="c1"><label for="c1">شحن الموبايل والباور بانك</label></div>
+                <div class="check-item"><input type="checkbox" id="c2"><label for="c2">تحميل خرائط أوفلاين للفيوم</label></div>
+                <div class="check-item"><input type="checkbox" id="c3"><label for="c3">حجز التذاكر أونلاين (لو متاح)</label></div>
+                <div class="check-item"><input type="checkbox" id="c4"><label for="c4">إخبار العائلة بمسار الرحلة</label></div>
+                <div class="check-item"><input type="checkbox" id="c5"><label for="c5">التحقق من حالة الطقس</label></div>
+                <div class="check-item"><input type="checkbox" id="c6"><label for="c6">حزم الماء والوجبات الخفيفة</label></div>
+            </div>
+        </div>
+
+        <div class="tips-section">
+            <h3 class="section-head">🚗 نصائح أثناء الرحلة</h3>
+            <div class="tips-grid">
+                <div class="tip-item">
+                    <h4>الصحة والسلامة</h4>
+                    <ul>
+                        <li>اشرب ماء كافي (2-3 لتر يومياً)</li>
+                        <li>تجنب الأكل في الأماكن غير النظيفة</li>
+                        <li>استخدم واقي شمس كل 3 ساعات</li>
+                    </ul>
+                </div>
+                <div class="tip-item">
+                    <h4>المصروفات والنقود</h4>
+                    <ul>
+                        <li>احمل كاش (كثير من الأماكن لا تقبل كارت)</li>
+                        <li>وزع الفلوس على أكتر من مكان</li>
+                        <li>اسأل عن السعر قبل أي خدمة</li>
+                    </ul>
+                </div>
+                <div class="tip-item">
+                    <h4>الآداب المحلية</h4>
+                    <ul>
+                        <li>احترم عادات وتقاليد القرى</li>
+                        <li>استأذن قبل التصوير للأشخاص</li>
+                        <li>كن لطيفاً ومتعاوناً مع السكان</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tips-section">
+            <div class="emergency-box">
+                <h3>🆘 أرقام الطوارئ المهمة</h3>
+                <p style="margin-bottom: 15px; color: var(--text-dark);">احفظ الأرقام دي في موبايلك، وشارك موقعك مع شخص تثق فيه أثناء الرحلات الصحراوية.</p>
+                <div class="emergency-numbers">
+                    <div class="emergency-num">🚑 الإسعاف: 123</div>
+                    <div class="emergency-num">🚓 الشرطة السياحية: 126</div>
+                    <div class="emergency-num">🔥 الدفاع المدني: 180</div>
+                    <div class="emergency-num">🏥 مستشفى الفيوم العام: 084-634-5678</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // القائمة الجانبية
+        const sbToggle = document.getElementById('sidebarToggle');
+        const sbClose = document.getElementById('sidebarClose');
+        const sb = document.getElementById('sidebar');
+        const sbOverlay = document.getElementById('sidebarOverlay');
+        function openSb() { sb.classList.add('active'); sbOverlay.classList.add('active'); }
+        function closeSb() { sb.classList.remove('active'); sbOverlay.classList.remove('active'); }
+        if(sbToggle) sbToggle.addEventListener('click', openSb);
+        if(sbClose) sbClose.addEventListener('click', closeSb);
+        if(sbOverlay) sbOverlay.addEventListener('click', closeSb);
+        document.querySelectorAll('.sidebar-links a').forEach(l => {
+            l.addEventListener('click', () => { if(window.innerWidth <= 992) closeSb(); });
+        });
+    </script>
+</body>
+</html>

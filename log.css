@@ -1,0 +1,146 @@
+/* الألوان الأساسية: الذهبي الرملي #c5a059 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f4f1ea; /* لون خلفية رملي فاتح جدًا */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    background: #fff;
+    display: flex;
+    width: 850px;
+    max-width: 95%;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+/* قسم الصورة */
+.image-section {
+    flex: 1;
+    background-color: #c5a059;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.image-section img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* قسم الفورم */
+.form-section {
+    flex: 1.2;
+    padding: 40px;
+}
+
+.form-toggle {
+    display: flex;
+    margin-bottom: 30px;
+    border: 1px solid #c5a059;
+    border-radius: 25px;
+    overflow: hidden;
+}
+
+.form-toggle button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    cursor: pointer;
+    background: transparent;
+    transition: 0.3s;
+    font-weight: bold;
+}
+
+#loginBtn { background: #c5a059; color: white; }
+
+/* إخفاء وإظهار الفورم */
+.form-content {
+    display: none;
+    flex-direction: column;
+}
+
+.form-content.active {
+    display: flex;
+}
+
+h2 {
+    color: #8c6d31;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.input-group {
+    margin-bottom: 15px;
+}
+
+.row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #c5a059;
+    box-shadow: 0 0 5px rgba(197, 160, 89, 0.3);
+}
+
+label {
+    font-size: 13px;
+    color: #666;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.main-btn {
+    background: #c5a059;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 10px;
+    transition: 0.3s;
+}
+
+.main-btn:hover {
+    background: #ac8b4a;
+}
+
+.switch-link {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.switch-link a {
+    color: #c5a059;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* للموبايل */
+@media (max-width: 768px) {
+    .container { flex-direction: column; height: auto; }
+    .image-section { display: none; }
+}
